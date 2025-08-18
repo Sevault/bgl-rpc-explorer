@@ -228,95 +228,157 @@ function getRandomString(length, chars) {
 	return result;
 }
 
+// function formatCurrencyAmountWithForcedDecimalPlaces(amount, formatType, forcedDecimalPlaces) {
+// 	formatType = formatType.toLowerCase();
+//
+// 	let currencyType = global.currencyTypes[formatType];
+//
+// 	if (currencyType == null) {
+// 		throw `Unknown currency type: ${formatType}`;
+// 	}
+//
+// 	let dec = new Decimal(amount);
+//
+// 	let decimalPlaces = currencyType.decimalPlaces;
+// 	//if (decimalPlaces == 0 && dec < 1) {
+// 	//	decimalPlaces = 5;
+// 	//}
+//
+// 	if (forcedDecimalPlaces >= 0) {
+// 		decimalPlaces = forcedDecimalPlaces;
+// 	}
+//
+// 	if (currencyType.type == "native") {
+// 		dec = dec.times(currencyType.multiplier);
+//
+// 		if (forcedDecimalPlaces >= 0) {
+// 			// toFixed will keep trailing zeroes
+// 			let baseStr = addThousandsSeparators(dec.toFixed(decimalPlaces));
+//
+// 			return {val:baseStr, currencyUnit:currencyType.name, simpleVal:baseStr, intVal:parseInt(dec)};
+//
+// 		} else {
+// 			// toDP excludes trailing zeroes but doesn't "fix" numbers like 1e-8
+// 			// instead, we use toFixed and (optionally) manually strip trailing zeroes
+// 			// old method is kept for reference since this is sensitive, high-volume code
+// 			let baseStr = addThousandsSeparators(dec.toFixed(decimalPlaces).replace(/\.$/, ""));
+//
+// 			// with Issue #500, the idea was raised that stripping trailing zeroes can
+// 			// make values more difficult to parse visually; now the stripping is
+// 			// dynamic, based on the value - if any of the 4 least-significant digits
+// 			// are non-zero (i.e. sat-value is NOT evenly divisible by 10,000), then
+// 			// no stripping is performed, otherwise it is performed, to preserve some
+// 			// of the UX benefit of larger, "even" amounts (e.g. 0.1BTC).
+// 			let trailingZeroesStrippedStr = baseStr.replace(/0+$/, "");
+// 			if (baseStr.length - trailingZeroesStrippedStr.length >= 4) {
+// 				baseStr = trailingZeroesStrippedStr
+//
+// 				if (baseStr.endsWith(".")) {
+// 					baseStr = baseStr.slice(0, -1);
+// 				}
+// 			}
+//
+// 			//let baseStr = addThousandsSeparators(dec.toDP(decimalPlaces)); // old version, failed to properly format "1e-8" (left unchanged)
+//
+// 			let returnVal = {currencyUnit:currencyType.name, simpleVal:baseStr, intVal:parseInt(dec)};
+//
+// 			// max digits in "val"
+// 			let maxValDigits = config.site.valueDisplayMaxLargeDigits;
+//
+// 			// todo: make this section locale-aware (don't hardcode ".")
+//
+// 			if (baseStr.indexOf(".") == -1) {
+// 				returnVal.val = baseStr;
+//
+// 			} else {
+// 				if (baseStr.length - baseStr.indexOf(".") - 1 > maxValDigits) {
+// 					returnVal.val = baseStr.substring(0, baseStr.indexOf(".") + maxValDigits + 1);
+// 					returnVal.lessSignificantDigits = baseStr.substring(baseStr.indexOf(".") + maxValDigits + 1);
+//
+// 				} else {
+// 					returnVal.val = baseStr;
+// 				}
+// 			}
+//
+// 			return returnVal;
+// 		}
+// 	} else if (currencyType.type == "exchanged") {
+// 		//console.log(JSON.stringify(global.exchangeRates) + " - " + currencyType.name);
+// 		if (global.exchangeRates != null && global.exchangeRates[currencyType.id] != null) {
+// 			dec = dec.times(global.exchangeRates[currencyType.id]);
+//
+// 			let baseStr = addThousandsSeparators(dec.toDecimalPlaces(decimalPlaces));
+//
+// 			return {val:baseStr, currencyUnit:currencyType.name, simpleVal:baseStr, intVal:parseInt(dec)};
+//
+// 		} else {
+// 			return formatCurrencyAmountWithForcedDecimalPlaces(amount, coinConfig.defaultCurrencyUnit.name, forcedDecimalPlaces);
+// 		}
+// 	} else {
+// 		throw `Unknown currency type: ${currencyType.type}`;
+// 	}
+// }
+
 function formatCurrencyAmountWithForcedDecimalPlaces(amount, formatType, forcedDecimalPlaces) {
-	formatType = formatType.toLowerCase();
+    formatType = formatType.toLowerCase();
 
-	let currencyType = global.currencyTypes[formatType];
+    let currencyType = global.currencyTypes[formatType];
+    if (currencyType == null) {
+        throw `Unknown currency type: ${formatType}`;
+    }
 
-	if (currencyType == null) {
-		throw `Unknown currency type: ${formatType}`;
-	}
+    let dec = new Decimal(amount);
+    let decimalPlaces = (forcedDecimalPlaces >= 0) ? forcedDecimalPlaces : currencyType.decimalPlaces;
 
-	let dec = new Decimal(amount);
+    if (currencyType.type == "native") {
+        dec = dec.times(currencyType.multiplier);
 
-	let decimalPlaces = currencyType.decimalPlaces;
-	//if (decimalPlaces == 0 && dec < 1) {
-	//	decimalPlaces = 5;
-	//}
+        // Always use toFixed → safe string, no scientific notation
+        let baseStr = addThousandsSeparators(dec.toFixed(decimalPlaces));
 
-	if (forcedDecimalPlaces >= 0) {
-		decimalPlaces = forcedDecimalPlaces;
-	}
+        // Strip trailing zeros if needed
+        let strippedStr = baseStr.replace(/0+$/, "").replace(/\.$/, "");
+        if (baseStr.length - strippedStr.length >= 4) {
+            baseStr = strippedStr;
+        }
 
-	if (currencyType.type == "native") {
-		dec = dec.times(currencyType.multiplier);
+        let returnVal = {
+            currencyUnit: currencyType.name,
+            simpleVal: baseStr,
+            intVal: parseInt(dec),
+            val: baseStr, // Default fallback
+        };
 
-		if (forcedDecimalPlaces >= 0) {
-			// toFixed will keep trailing zeroes
-			let baseStr = addThousandsSeparators(dec.toFixed(decimalPlaces));
+        let maxValDigits = config.site.valueDisplayMaxLargeDigits;
 
-			return {val:baseStr, currencyUnit:currencyType.name, simpleVal:baseStr, intVal:parseInt(dec)};
+        if (baseStr.includes(".")) {
+            let [intPart, fracPart] = baseStr.split(".");
 
-		} else {
-			// toDP excludes trailing zeroes but doesn't "fix" numbers like 1e-8
-			// instead, we use toFixed and (optionally) manually strip trailing zeroes
-			// old method is kept for reference since this is sensitive, high-volume code
-			let baseStr = addThousandsSeparators(dec.toFixed(decimalPlaces).replace(/\.$/, ""));
+            if (fracPart.length > maxValDigits) {
+                returnVal.val = intPart + "." + fracPart.substring(0, maxValDigits);
+                returnVal.lessSignificantDigits = fracPart.substring(maxValDigits);
+            }
+        }
 
-			// with Issue #500, the idea was raised that stripping trailing zeroes can
-			// make values more difficult to parse visually; now the stripping is
-			// dynamic, based on the value - if any of the 4 least-significant digits
-			// are non-zero (i.e. sat-value is NOT evenly divisible by 10,000), then
-			// no stripping is performed, otherwise it is performed, to preserve some
-			// of the UX benefit of larger, "even" amounts (e.g. 0.1BTC).
-			let trailingZeroesStrippedStr = baseStr.replace(/0+$/, "");
-			if (baseStr.length - trailingZeroesStrippedStr.length >= 4) {
-				baseStr = trailingZeroesStrippedStr
+        // Ensure val is never empty
+        if (!returnVal.val || returnVal.val === "") {
+            returnVal.val = baseStr;
+        }
 
-				if (baseStr.endsWith(".")) {
-					baseStr = baseStr.slice(0, -1);
-				}
-			}
+        return returnVal;
 
-			//let baseStr = addThousandsSeparators(dec.toDP(decimalPlaces)); // old version, failed to properly format "1e-8" (left unchanged)
+    } else if (currencyType.type == "exchanged") {
+        if (global.exchangeRates && global.exchangeRates[currencyType.id] != null) {
+            dec = dec.times(global.exchangeRates[currencyType.id]);
+            let baseStr = addThousandsSeparators(dec.toFixed(decimalPlaces));
 
-			let returnVal = {currencyUnit:currencyType.name, simpleVal:baseStr, intVal:parseInt(dec)};
-
-			// max digits in "val"
-			let maxValDigits = config.site.valueDisplayMaxLargeDigits;
-
-			// todo: make this section locale-aware (don't hardcode ".")
-
-			if (baseStr.indexOf(".") == -1) {
-				returnVal.val = baseStr;
-				
-			} else {
-				if (baseStr.length - baseStr.indexOf(".") - 1 > maxValDigits) {
-					returnVal.val = baseStr.substring(0, baseStr.indexOf(".") + maxValDigits + 1);
-					returnVal.lessSignificantDigits = baseStr.substring(baseStr.indexOf(".") + maxValDigits + 1);
-
-				} else {
-					returnVal.val = baseStr;
-				}
-			}
-
-			return returnVal;
-		}
-	} else if (currencyType.type == "exchanged") {
-		//console.log(JSON.stringify(global.exchangeRates) + " - " + currencyType.name);
-		if (global.exchangeRates != null && global.exchangeRates[currencyType.id] != null) {
-			dec = dec.times(global.exchangeRates[currencyType.id]);
-
-			let baseStr = addThousandsSeparators(dec.toDecimalPlaces(decimalPlaces));
-
-			return {val:baseStr, currencyUnit:currencyType.name, simpleVal:baseStr, intVal:parseInt(dec)};
-
-		} else {
-			return formatCurrencyAmountWithForcedDecimalPlaces(amount, coinConfig.defaultCurrencyUnit.name, forcedDecimalPlaces);
-		}
-	} else {
-		throw `Unknown currency type: ${currencyType.type}`;
-	}
+            return { val: baseStr, currencyUnit: currencyType.name, simpleVal: baseStr, intVal: parseInt(dec) };
+        } else {
+            return formatCurrencyAmountWithForcedDecimalPlaces(amount, coinConfig.defaultCurrencyUnit.name, forcedDecimalPlaces);
+        }
+    } else {
+        throw `Unknown currency type: ${currencyType.type}`;
+    }
 }
 
 function formatCurrencyAmount(amount, formatType) {
