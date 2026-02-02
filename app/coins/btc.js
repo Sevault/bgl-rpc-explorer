@@ -137,7 +137,7 @@ module.exports = {
 
 	// used for supply estimates that don't need full gettxoutset accuracy
 	coinSupplyCheckpointsByNetwork: {
-		"main": [ 675046, new Decimal(18656332.38) ],
+		"main": [ 299273, new Decimal(20471730.201) ],
 		"test": [ 1940614, new Decimal(20963051.112) ],
 		"signet": [ 29472, new Decimal(1473600) ],
 		"regtest": [ 0, new Decimal(0) ]
@@ -147,10 +147,10 @@ module.exports = {
 		// this includes values from running gettxoutsetinfo with both "muhash" and "hash_serialized_2" params
 		"main": {
 			// "muhash"
-			"height": 784796,
-			"bestblock": "000000000000000000026ac332dc8ba0d425b844520acc808af88aac52748281",
-			"txouts": 87769791,
-			"bogosize": 6562752541,
+			"height": 299273,
+			"bestblock": "0000000000003083047651d11da73e6b298ef5c256267760be7ed36d369e0eca",
+			"txouts": 10620235,
+			"bogosize": 20471730.201,
 			"muhash": "90dc87ec3d3dc46a9883f1ce675cc8bcc3e6697c6c1dbb8665c192af35144099",
 			"total_amount": "19342261.957857",
 			"total_unspendable_amount": "219.292143",
