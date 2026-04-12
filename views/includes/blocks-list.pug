@@ -154,7 +154,7 @@
 									- var currencyValue = parseInt(satValue.dividedBy(coinConfig.baseCurrencyUnit.multiplier));
 									- var currencyValueDecimals = 0;
 
-									if (userSettings.displayCurrency == "bgl")
+									if (userSettings.displayCurrency == "bgl" || userSettings.displayCurrency === undefined)
 										+valueDisplaySpecial(currencyValue, 0)
 
 									else

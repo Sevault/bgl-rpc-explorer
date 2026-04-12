@@ -134,13 +134,15 @@ router.get("/", asyncHandler(async (req, res, next) => {
 		promises.push(utils.timePromise("homepage.getBlocksStatsByHeight", async () => {
 			const rawblockstats = await coreApi.getBlocksStatsByHeight(blockHeights);
 
-			if (rawblockstats && rawblockstats.length > 0 && rawblockstats[0] != null) {
+			if (rawblockstats && rawblockstats.length > 0) {
 				res.locals.blockstatsByHeight = {};
 
 				for (let i = 0; i < rawblockstats.length; i++) {
 					let blockstats = rawblockstats[i];
 
-					res.locals.blockstatsByHeight[blockstats.height] = blockstats;
+					if (blockstats != null) {
+						res.locals.blockstatsByHeight[blockstats.height] = blockstats;
+					}
 				}
 			}
 		}, perfResults));
@@ -562,13 +564,15 @@ router.get("/blocks", asyncHandler(async (req, res, next) => {
 			try {
 				let rawblockstats = await coreApi.getBlocksStatsByHeight(blockHeights);
 
-				if (rawblockstats != null && rawblockstats.length > 0 && rawblockstats[0] != null) {
+				if (rawblockstats != null && rawblockstats.length > 0) {
 					res.locals.blockstatsByHeight = {};
 
 					for (let i = 0; i < rawblockstats.length; i++) {
 						let blockstats = rawblockstats[i];
 
-						res.locals.blockstatsByHeight[blockstats.height] = blockstats;
+						if (blockstats != null) {
+							res.locals.blockstatsByHeight[blockstats.height] = blockstats;
+						}
 					}
 				}
 			} catch (err) {
