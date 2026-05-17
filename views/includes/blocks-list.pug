@@ -151,14 +151,8 @@
 							td.text-end.d-none.d-lg-table-cell
 								if (blockstatsByHeight[block.height])
 									- var satValue = new Decimal(blockstatsByHeight[block.height].total_out).plus(blockstatsByHeight[block.height].subsidy);
-									- var currencyValue = parseInt(satValue.dividedBy(coinConfig.baseCurrencyUnit.multiplier));
-									- var currencyValueDecimals = 0;
-
-									if (userSettings.displayCurrency == "bgl")
-										+valueDisplaySpecial(currencyValue, 0)
-
-									else
-										+valueDisplay(currencyValue)
+									- var currencyValue = satValue.dividedBy(coinConfig.baseCurrencyUnit.multiplier);
+									+valueDisplay(currencyValue)
 										
 
 									if (block.totalFees == null)
