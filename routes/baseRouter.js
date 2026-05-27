@@ -447,10 +447,20 @@ router.get("/changeSetting", function(req, res, next) {
 			}
 		}
 
-		req.session.userSettings[req.query.name.toString()] = req.query.value.toString();
+		let settingName = req.query.name.toString();
+		let settingValue = req.query.value.toString();
+
+		if (settingName == "displayCurrency") {
+			settingValue = utils.normalizeDisplayCurrencySetting(settingValue);
+
+		} else if (settingName == "localCurrency") {
+			settingValue = utils.normalizeLocalCurrencySetting(settingValue);
+		}
+
+		req.session.userSettings[settingName] = settingValue;
 
 		let userSettings = JSON.parse(req.cookies["user-settings"] || "{}");
-		userSettings[req.query.name] = req.query.value;
+		userSettings[settingName] = settingValue;
 
 		res.cookie("user-settings", JSON.stringify(userSettings));
 	}

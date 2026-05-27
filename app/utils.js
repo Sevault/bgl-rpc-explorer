@@ -385,6 +385,31 @@ function formatCurrencyAmount(amount, formatType) {
 	return formatCurrencyAmountWithForcedDecimalPlaces(amount, formatType, -1);
 }
 
+function normalizeDisplayCurrencySetting(displayCurrency) {
+	let normalized = `${displayCurrency || config.displayDefaults.displayCurrency}`.toLowerCase();
+
+	// Legacy BTC settings from before the Bitgesell fork should render as BGL.
+	if (normalized == "btc") {
+		normalized = "bgl";
+	}
+
+	if (!["bgl", "sat", "local"].includes(normalized)) {
+		normalized = config.displayDefaults.displayCurrency;
+	}
+
+	return normalized;
+}
+
+function normalizeLocalCurrencySetting(localCurrency) {
+	let normalized = `${localCurrency || config.displayDefaults.localCurrency}`.toLowerCase();
+
+	if (!["usd", "eur", "gbp"].includes(normalized)) {
+		normalized = config.displayDefaults.localCurrency;
+	}
+
+	return normalized;
+}
+
 function formatCurrencyAmountInSmallestUnits(amount, forcedDecimalPlaces) {
 	return formatCurrencyAmountWithForcedDecimalPlaces(amount, coins[config.coin].baseCurrencyUnit.name, forcedDecimalPlaces);
 }
@@ -1726,6 +1751,8 @@ module.exports = {
 	getRandomString: getRandomString,
 	formatCurrencyAmount: formatCurrencyAmount,
 	formatCurrencyAmountWithForcedDecimalPlaces: formatCurrencyAmountWithForcedDecimalPlaces,
+	normalizeDisplayCurrencySetting: normalizeDisplayCurrencySetting,
+	normalizeLocalCurrencySetting: normalizeLocalCurrencySetting,
 	formatExchangedCurrency: formatExchangedCurrency,
 	getExchangedCurrencyFormatData: getExchangedCurrencyFormatData,
 	satoshisPerUnitOfLocalCurrency: satoshisPerUnitOfLocalCurrency,

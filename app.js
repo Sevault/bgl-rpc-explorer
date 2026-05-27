@@ -1105,8 +1105,8 @@ expressApp.use(function(req, res, next) {
 	res.locals.userSettings = userSettings;
 
 	// set defaults
-	userSettings.displayCurrency = (userSettings.displayCurrency || config.displayDefaults.displayCurrency);
-	userSettings.localCurrency = (userSettings.localCurrency || config.displayDefaults.localCurrency);
+	userSettings.displayCurrency = utils.normalizeDisplayCurrencySetting(userSettings.displayCurrency);
+	userSettings.localCurrency = utils.normalizeLocalCurrencySetting(userSettings.localCurrency);
 	userSettings.uiTimezone = (userSettings.uiTimezone || config.displayDefaults.timezone);
 	userSettings.uiTheme = (userSettings.uiTheme || config.displayDefaults.theme);
 
